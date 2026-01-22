@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcard Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Flashcard Generator</h1>
+            <p>Upload a document and generate AI-powered flashcards</p>
+        </header>
+
+        <!-- Upload Section -->
+        <section id="upload-section" class="section">
+            <div id="drop-zone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17,8 12,3 7,8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p>Drag & drop your file here or <span class="browse-link">browse</span></p>
+                    <p class="supported-formats">Supported: PDF, DOCX, PPTX, TXT, Markdown</p>
+                </div>
+                <input type="file" id="file-input" accept=".pdf,.docx,.pptx,.txt,.md" hidden>
+            </div>
+
+            <div id="file-info" class="file-info hidden">
+                <span id="file-name"></span>
+                <button id="remove-file" class="btn-icon" title="Remove file">&times;</button>
+            </div>
+
+            <div class="options">
+                <label for="num-cards">Number of flashcards:</label>
+                <input type="number" id="num-cards" min="1" max="20" value="5">
+            </div>
+
+            <button id="generate-btn" class="btn btn-primary" disabled>Generate Flashcards</button>
+        </section>
+
+        <!-- Loading Section -->
+        <section id="loading-section" class="section hidden">
+            <div class="loader"></div>
+            <p>Generating flashcards...</p>
+        </section>
+
+        <!-- Flashcard Section -->
+        <section id="flashcard-section" class="section hidden">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="score-display">
+                <span>Score: <span id="score">0</span> / <span id="total">0</span></span>
+                <span>Card <span id="current-card">1</span> of <span id="total-cards">0</span></span>
+            </div>
+
+            <div class="search-box">
+                <button id="search-toggle" class="btn-search" title="Search flashcards">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+                <div id="search-container" class="search-container hidden">
+                    <input type="text" id="search-input" placeholder="Search flashcards...">
+                    <div id="search-results" class="search-results hidden"></div>
+                </div>
+            </div>
+
+            <div id="flashcard" class="flashcard">
+                <div class="question">
+                    <h2 id="question-text"></h2>
+                </div>
+                <div id="options" class="options-grid">
+                    <!-- Options will be inserted here -->
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button id="prev-btn" class="btn btn-secondary" disabled>Previous</button>
+                <button id="next-btn" class="btn btn-secondary" disabled>Next</button>
+            </div>
+
+            <!-- AI Assistant -->
+            <div class="ai-assistant">
+                <button id="ai-toggle" class="btn btn-ai">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A1.5 1.5 0 0 0 6 14.5A1.5 1.5 0 0 0 7.5 16A1.5 1.5 0 0 0 9 14.5A1.5 1.5 0 0 0 7.5 13m9 0a1.5 1.5 0 0 0-1.5 1.5a1.5 1.5 0 0 0 1.5 1.5a1.5 1.5 0 0 0 1.5-1.5a1.5 1.5 0 0 0-1.5-1.5"/>
+                    </svg>
+                    Ask AI for Help
+                </button>
+                <div id="ai-panel" class="ai-panel hidden">
+                    <div class="ai-header">
+                        <span>AI Assistant</span>
+                        <button id="ai-close" class="btn-icon">&times;</button>
+                    </div>
+                    <div id="ai-messages" class="ai-messages">
+                        <div class="ai-message ai-bot">
+                            <p>Hi! I can help you understand the current flashcard better. Ask me anything about the topic!</p>
+                        </div>
+                    </div>
+                    <div class="ai-input-container">
+                        <input type="text" id="ai-input" placeholder="Ask a question...">
+                        <button id="ai-send" class="btn-send">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="btn btn-outline">Start Over</button>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="section hidden">
+            <div class="results-container">
+                <h2>Quiz Complete!</h2>
+
+                <div class="results-circle">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path id="circle-progress" class="circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    </svg>
+                    <div class="percentage-text">
+                        <span id="result-percentage">0</span>%
+                    </div>
+                </div>
+
+                <div class="results-stats">
+                    <div class="stat">
+                        <span class="stat-value" id="result-score">0/0</span>
+                        <span class="stat-label">Correct Answers</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="result-time">0:00</span>
+                        <span class="stat-label">Time Taken</span>
+                    </div>
+                </div>
+
+                <div class="results-message" id="results-message"></div>
+
+                <button id="try-again-btn" class="btn btn-primary">Try Again</button>
+                <button id="new-file-btn" class="btn btn-outline">Upload New File</button>
+            </div>
+        </section>
+
+        <!-- Error Message -->
+        <div id="error-message" class="error-message hidden"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
